@@ -154,7 +154,7 @@ const OfferCard = ({ offer, isSeller, onAction }) => {
               <button
                 type="button"
                 onClick={() => onAction('accept')}
-                className="rounded-xl bg-campus-700 px-4 py-2 text-xs font-bold text-white transition hover:bg-campus-800"
+                className="rounded-xl bg-campus-700 px-4 py-2 text-xs font-bold text-white transition hover:bg-campus-800 min-h-[44px]"
               >
                 Accept
               </button>
@@ -164,7 +164,7 @@ const OfferCard = ({ offer, isSeller, onAction }) => {
               <button
                 type="button"
                 onClick={() => onAction('counter')}
-                className="rounded-xl border border-brand-200 bg-white px-4 py-2 text-xs font-bold text-brand-700 transition hover:bg-brand-50"
+                className="rounded-xl border border-brand-200 bg-white px-4 py-2 text-xs font-bold text-brand-700 transition hover:bg-brand-50 min-h-[44px]"
               >
                 Counter
               </button>
@@ -173,7 +173,7 @@ const OfferCard = ({ offer, isSeller, onAction }) => {
             <button
               type="button"
               onClick={() => onAction('reject')}
-              className="rounded-xl border border-red-200 bg-white px-4 py-2 text-xs font-bold text-red-700 transition hover:bg-red-50"
+              className="rounded-xl border border-red-200 bg-white px-4 py-2 text-xs font-bold text-red-700 transition hover:bg-red-50 min-h-[44px]"
             >
               Reject
             </button>
@@ -251,7 +251,7 @@ const MessageRow = ({ message, isOwn, onRetry }) => {
             <button
               type="button"
               onClick={onRetry}
-              className="ml-1 inline-flex items-center gap-1 font-bold text-red-600 hover:text-red-700"
+              className="ml-1 inline-flex items-center gap-1 font-bold text-red-600 hover:text-red-700 min-h-[44px] min-w-[44px]"
             >
               <RotateCcw className="h-3 w-3" />
               Retry
@@ -300,6 +300,65 @@ const ListingPreview = ({ listing }) => {
   );
 };
 
+const ListingBottomSheet = ({ listing, onClose, isOpen }) => {
+  if (!listing || !isOpen) return null;
+
+  return (
+    <>
+      <div
+        className="fixed inset-0 bg-black/40 z-40 lg:hidden"
+        onClick={onClose}
+        aria-hidden="true"
+      />
+      <div
+        className="fixed bottom-0 left-0 right-0 z-50 bg-white rounded-t-3xl border border-slate-200 border-b-0 shadow-2xl lg:hidden animate-slide-up max-h-[85vh] flex flex-col"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Listing details"
+      >
+        <div className="flex items-center justify-between px-4 py-3 border-b border-slate-200 sticky top-0 bg-white rounded-t-3xl z-10">
+          <h2 className="text-sm font-bold text-slate-900">Listing Details</h2>
+          <button
+            type="button"
+            onClick={onClose}
+            className="p-2 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-700 min-h-[44px] min-w-[44px]"
+            aria-label="Close listing details"
+          >
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+        <div className="flex-1 overflow-y-auto p-4 space-y-4">
+          <div className="aspect-[4/3] overflow-hidden rounded-2xl bg-slate-100">
+            {listing.images?.[0] ? (
+              <img
+                src={listing.images[0]}
+                alt={listing.title}
+                className="h-full w-full object-cover"
+              />
+            ) : (
+              <div className="flex h-full items-center justify-center text-slate-400">
+                No image uploaded
+              </div>
+            )}
+          </div>
+          <div className="flex items-start justify-between gap-4">
+            <span className="rounded-full bg-campus-50 px-3 py-1 text-xs font-bold uppercase tracking-wide text-campus-700">{listing.status}</span>
+            <span className="text-2xl font-extrabold text-brand-700">₹{listing.price.toLocaleString('en-IN')}</span>
+          </div>
+          <h3 className="text-xl font-extrabold text-slate-900">{listing.title}</h3>
+          <p className="leading-7 text-slate-600">{listing.description}</p>
+          <div className="flex flex-wrap gap-2">
+            <span className="rounded-full bg-slate-100 px-3 py-1 text-sm">{listing.condition.replace('_', ' ')}</span>
+            <span className="rounded-full bg-slate-100 px-3 py-1 text-sm">{listing.category.replace('_', ' ')}</span>
+            <span className="flex items-center gap-1 rounded-full bg-slate-100 px-3 py-1 text-sm"><MapPin className="h-3.5 w-3.5" />{listing.location}</span>
+          </div>
+          <div className="border-t border-slate-100 pt-4"><p className="text-sm font-bold text-slate-900">{listing.sellerId?.name || 'Campus seller'} {listing.sellerId?.verified && <ShieldCheck className="inline h-4 w-4 text-campus-600" />}</p><p className="mt-1 text-xs text-slate-500">{listing.sellerId?.totalTransactions || 0} completed transactions</p></div>
+        </div>
+      </div>
+    </>
+  );
+};
+
 export const Chat = () => {
   const { conversationId } = useParams();
   const { user } = useAuth();
@@ -316,6 +375,7 @@ export const Chat = () => {
     useState(null);
   const [latestOffer, setLatestOffer] = useState(null);
   const [showOfferBox, setShowOfferBox] = useState(false);
+  const [showListingSheet, setShowListingSheet] = useState(false);
 
   const conversationQuery = useQuery({
     queryKey: ['conversation', conversationId],
@@ -699,11 +759,17 @@ export const Chat = () => {
               </div>
             )}
 
-            {/* MOBILE LISTING */}
+            {/* MOBILE LISTING - Button to open bottom sheet */}
             <div className="mt-3 sm:hidden">
-              <ListingPreview
-                listing={conversation.listingId}
-              />
+              <button
+                type="button"
+                onClick={() => setShowListingSheet(true)}
+                className="w-full text-left"
+              >
+                <ListingPreview
+                  listing={conversation.listingId}
+                />
+              </button>
             </div>
           </header>
 
@@ -1016,6 +1082,12 @@ export const Chat = () => {
           </div>
         </aside>
       </div>
+
+      <ListingBottomSheet
+        listing={conversation?.listingId}
+        isOpen={showListingSheet}
+        onClose={() => setShowListingSheet(false)}
+      />
     </section>
   );
 };

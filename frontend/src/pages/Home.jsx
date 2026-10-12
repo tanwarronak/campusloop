@@ -36,7 +36,7 @@ export const Home = () => {
             <span>Hyperlocal Marketplace for Verified Students</span>
           </div>
 
-          <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tight text-slate-900 leading-[1.15]">
+          <h1 className="text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-extrabold tracking-tight text-slate-900 leading-[1.15]">
             Buy and sell within your campus.{' '}
             <span className="bg-gradient-to-r from-brand-600 to-campus-600 bg-clip-text text-transparent block sm:inline">
               Without the WhatsApp chaos.
@@ -75,9 +75,9 @@ export const Home = () => {
                 <Link
                   key={cat.id}
                   to={`/listings?category=${cat.id}`}
-                  className="flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-700 hover:text-slate-900 transition-colors shadow-sm"
+                  className="flex items-center gap-1.5 px-3 py-2 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-700 hover:text-slate-900 transition-colors shadow-sm min-h-[44px]"
                 >
-                  <Icon className="w-3.5 h-3.5 text-brand-600" />
+                  <Icon className="w-3.5 h-3.5 text-brand-600 shrink-0" />
                   <span>{cat.name}</span>
                 </Link>
               );
@@ -97,7 +97,7 @@ export const Home = () => {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
             <div className="w-10 h-10 rounded-xl bg-campus-50 text-campus-600 flex items-center justify-center mb-4">
               <ShieldCheck className="w-5 h-5" />

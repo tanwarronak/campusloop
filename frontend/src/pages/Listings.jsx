@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Search, SlidersHorizontal } from 'lucide-react';
+import { Search, SlidersHorizontal, X } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { getListings } from '../api/listings.api';
@@ -24,6 +24,7 @@ export const Listings = () => {
   }, [error, navigate]);
 
   const updateFilter = (key, value) => setFilters((current) => ({ ...current, [key]: value, page: 1 }));
+  const hasActiveFilters = filters.category || filters.condition;
 
   return (
     <section className="space-y-8 py-8">
@@ -35,19 +36,42 @@ export const Listings = () => {
         <span className="flex items-center gap-2 text-sm text-slate-500"><SlidersHorizontal className="h-4 w-4" /> Filter the feed</span>
       </div>
 
-      <div className="grid gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:grid-cols-[1fr_180px_160px]">
-        <label className="flex items-center gap-2 rounded-xl border border-slate-200 px-3 text-sm text-slate-400">
-          <Search className="h-4 w-4" />
-          <input value={filters.search} onChange={(event) => updateFilter('search', event.target.value)} placeholder="Search books, calculators, cycles..." className="w-full bg-transparent py-3 text-slate-900 outline-none" />
+      <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:grid sm:grid-cols-[1fr_180px_160px] sm:gap-3 sm:p-4">
+        <label className="flex items-center gap-2 rounded-xl border border-slate-200 px-3 text-sm text-slate-400 min-h-[44px]">
+          <Search className="h-4 w-4 shrink-0" />
+          <input
+            value={filters.search}
+            onChange={(event) => updateFilter('search', event.target.value)}
+            placeholder="Search books, calculators, cycles..."
+            className="w-full bg-transparent py-3 text-slate-900 outline-none min-h-[44px]"
+          />
         </label>
-        <select value={filters.category} onChange={(event) => updateFilter('category', event.target.value)} className="rounded-xl border border-slate-200 px-3 py-3 text-sm text-slate-700 outline-none">
+        <select
+          value={filters.category}
+          onChange={(event) => updateFilter('category', event.target.value)}
+          className="rounded-xl border border-slate-200 px-3 py-3 text-sm text-slate-700 outline-none w-full min-h-[44px] bg-white appearance-none"
+        >
           <option value="">All categories</option>
           {categories.filter(Boolean).map((category) => <option key={category} value={category}>{category.replace('_', ' ')}</option>)}
         </select>
-        <select value={filters.condition} onChange={(event) => updateFilter('condition', event.target.value)} className="rounded-xl border border-slate-200 px-3 py-3 text-sm text-slate-700 outline-none">
+        <select
+          value={filters.condition}
+          onChange={(event) => updateFilter('condition', event.target.value)}
+          className="rounded-xl border border-slate-200 px-3 py-3 text-sm text-slate-700 outline-none w-full min-h-[44px] bg-white appearance-none"
+        >
           <option value="">Any condition</option>
           {conditions.filter(Boolean).map((condition) => <option key={condition} value={condition}>{condition.replace('_', ' ')}</option>)}
         </select>
+        {hasActiveFilters && (
+          <button
+            type="button"
+            onClick={() => setFilters((current) => ({ ...current, category: '', condition: '', page: 1 }))}
+            className="flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-xl transition-colors min-h-[44px] sm:hidden"
+          >
+            <X className="h-4 w-4" />
+            Clear filters
+          </button>
+        )}
       </div>
 
       {isLoading && <p className="py-16 text-center text-sm text-slate-500">Loading campus listings...</p>}
@@ -56,7 +80,7 @@ export const Listings = () => {
       {!isLoading && !isError && data?.items?.length > 0 && (
         <>
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{data.items.map((listing) => <ListingCard key={listing._id} listing={listing} />)}</div>
-          {data.pagination.pages > 1 && <div className="flex justify-center gap-3"><button type="button" disabled={filters.page === 1} onClick={() => setFilters((current) => ({ ...current, page: current.page - 1 }))} className="rounded-xl border border-slate-200 px-4 py-2 text-sm disabled:opacity-40">Previous</button><span className="px-3 py-2 text-sm text-slate-500">Page {filters.page} of {data.pagination.pages}</span><button type="button" disabled={filters.page >= data.pagination.pages} onClick={() => setFilters((current) => ({ ...current, page: current.page + 1 }))} className="rounded-xl border border-slate-200 px-4 py-2 text-sm disabled:opacity-40">Next</button></div>}
+          {data.pagination.pages > 1 && <div className="flex justify-center gap-3"><button type="button" disabled={filters.page === 1} onClick={() => setFilters((current) => ({ ...current, page: current.page - 1 }))} className="rounded-xl border border-slate-200 px-4 py-3 text-sm disabled:opacity-40 min-h-[44px] min-w-[44px]">Previous</button><span className="px-3 py-3 text-sm text-slate-500 flex items-center">Page {filters.page} of {data.pagination.pages}</span><button type="button" disabled={filters.page >= data.pagination.pages} onClick={() => setFilters((current) => ({ ...current, page: current.page + 1 }))} className="rounded-xl border border-slate-200 px-4 py-3 text-sm disabled:opacity-40 min-h-[44px] min-w-[44px]">Next</button></div>}
         </>
       )}
     </section>

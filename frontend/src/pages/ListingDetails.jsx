@@ -40,7 +40,7 @@ export const ListingDetails = () => {
               type="button"
               disabled={conversationMutation.isPending}
               onClick={() => (isAuthenticated ? conversationMutation.mutate(listing._id) : login())}
-              className="mt-7 block w-full rounded-xl bg-slate-900 px-4 py-3 text-center text-sm font-bold text-white hover:bg-slate-800 disabled:opacity-60"
+              className="mt-7 block w-full rounded-xl bg-slate-900 px-4 py-3 text-center text-sm font-bold text-white hover:bg-slate-800 disabled:opacity-60 min-h-[48px]"
             >
               {conversationMutation.isPending ? 'Opening chat...' : 'Chat with Seller'}
             </button>
