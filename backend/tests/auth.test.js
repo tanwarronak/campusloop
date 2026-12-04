@@ -5,6 +5,10 @@ import { isAllowedCampusEmail } from '../src/config/campus.js';
 import { isGoogleConfigured } from '../src/config/passport.js';
 
 describe('Authentication foundation', () => {
+  it('trusts the reverse proxy that terminates HTTPS in production', () => {
+    expect(app.get('trust proxy')).toBe(1);
+  });
+
   it('accepts valid email addresses from any domain', () => {
     expect(isAllowedCampusEmail('student@campus.edu')).toBe(true);
     expect(isAllowedCampusEmail('student@gmail.com')).toBe(true);

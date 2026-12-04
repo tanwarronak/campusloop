@@ -186,7 +186,7 @@ Incoming HTTP Request
 
 ## 6. Security & Isolation Architecture
 
-1. **HTTP-only Cookies**: Session/Auth tokens are stored in secure, `SameSite: lax`, `httpOnly: true` cookies. Tokens are never exposed in JavaScript or localStorage.
+1. **HTTP-only Cookies**: Session/Auth tokens are stored in secure, `SameSite: lax`, `httpOnly: true` cookies. Tokens are never exposed in JavaScript or localStorage. Express trusts the single reverse proxy terminating TLS so production secure cookies are issued from forwarded HTTPS requests.
 2. **Email Validation**: Backend validates email address and domain syntax before setting `verified = true`; registration is open to all domains.
 3. **Helmet**: Configured with secure HTTP headers; `x-powered-by` header disabled.
 4. **CORS**: Restricted to `CLIENT_URL` (e.g. `http://localhost:5173` in development) with `credentials: true`.

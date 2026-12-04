@@ -124,3 +124,7 @@ This file is the single source of truth for the project's development status. It
 - Replaced Azure Blob SAS URL generation with backend-generated Cloudinary upload signatures. The frontend continues to upload images directly and stores Cloudinary `secure_url` values.
 - Added `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET`; credentials are not exposed to the browser.
 - Cloudinary dependency, environment examples, and storage documentation now match the implementation. A live upload still requires valid Cloudinary credentials.
+
+### Production OAuth Cookie Handling
+- Express now trusts the single TLS-terminating reverse proxy so production can issue secure session cookies when requests arrive over forwarded HTTPS.
+- Production OAuth still requires matching `CLIENT_URL`, `GOOGLE_CALLBACK_URL`, and Google Console authorized redirect URI settings.

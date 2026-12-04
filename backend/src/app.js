@@ -14,6 +14,8 @@ import { configurePassport } from './config/passport.js';
 
 const app = express();
 
+app.set('trust proxy', 1);
+
 export const sessionMiddleware = session({
   name: 'campusloop.sid',
   secret: env.SESSION_SECRET,

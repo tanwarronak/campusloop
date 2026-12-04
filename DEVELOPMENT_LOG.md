@@ -246,3 +246,12 @@ All significant engineering sessions, architecture changes, and milestone accomp
 
 ### Remaining
 - Configure valid Cloudinary credentials and verify an end-to-end live upload.
+
+## 2026-12-04 — Production OAuth Session Cookie Fix
+
+### Fixed
+- Configured Express to trust the single reverse proxy terminating TLS, allowing `express-session` to issue `Secure` cookies for forwarded HTTPS requests.
+- Added an auth regression check for the proxy trust setting and documented the production OAuth URL requirements.
+
+### Verification
+- Backend tests: PASS, 20/20.
