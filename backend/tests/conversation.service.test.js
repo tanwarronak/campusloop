@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const { Conversation, Listing, Message } = vi.hoisted(() => ({
   Conversation: {
     findOne: vi.fn(),
+    findOneAndUpdate: vi.fn(),
     updateOne: vi.fn(),
     distinct: vi.fn()
   },
@@ -21,6 +22,7 @@ vi.mock('../src/models/Listing.js', () => ({ Listing }));
 vi.mock('../src/models/Message.js', () => ({ Message }));
 
 import {
+  createOrGetConversation,
   markConversationRead,
   markMessageDelivered,
   sendMessage
@@ -32,10 +34,18 @@ describe('Conversation message state', () => {
   });
 
   it('increments the recipient unread count when a message is sent', async () => {
-    const conversation = { _id: 'conversation-1', buyerId: 'buyer-1', sellerId: 'seller-1' };
+    const conversation = {
+      _id: 'conversation-1',
+      listingId: 'listing-1',
+      buyerId: 'buyer-1',
+      sellerId: 'seller-1'
+    };
     const message = { _id: 'message-1', createdAt: new Date() };
     Conversation.findOne.mockResolvedValue(conversation);
     Conversation.updateOne.mockResolvedValue({ modifiedCount: 1 });
+    Listing.findById.mockReturnValue({
+      select: vi.fn().mockResolvedValue({ status: 'ACTIVE' })
+    });
     Message.create.mockResolvedValue({
       createdAt: message.createdAt,
       populate: vi.fn().mockResolvedValue(message)
@@ -51,6 +61,37 @@ describe('Conversation message state', () => {
       }
     );
     expect(result).toEqual({ message, recipientId: 'seller-1' });
+  });
+
+  it('rejects messages after the listing has been sold', async () => {
+    Conversation.findOne.mockResolvedValue({
+      _id: 'conversation-1',
+      listingId: 'listing-1',
+      buyerId: 'buyer-1',
+      sellerId: 'seller-1'
+    });
+    Listing.findById.mockReturnValue({
+      select: vi.fn().mockResolvedValue({ status: 'SOLD' })
+    });
+
+    await expect(sendMessage('conversation-1', 'buyer-1', 'Hello')).rejects.toMatchObject({
+      statusCode: 409,
+      errorCode: 'LISTING_SOLD'
+    });
+    expect(Message.create).not.toHaveBeenCalled();
+  });
+
+  it('does not create a conversation for a sold listing', async () => {
+    Listing.findById.mockResolvedValue({
+      status: 'SOLD',
+      sellerId: { toString: () => 'seller-1' }
+    });
+
+    await expect(createOrGetConversation('listing-1', 'buyer-1')).rejects.toMatchObject({
+      statusCode: 409,
+      errorCode: 'LISTING_SOLD'
+    });
+    expect(Conversation.findOneAndUpdate).not.toHaveBeenCalled();
   });
 
   it('marks incoming messages read and clears only the reader unread counter', async () => {

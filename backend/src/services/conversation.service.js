@@ -11,9 +11,19 @@ export const ensureParticipant = async (conversationId, userId) => {
   return conversation;
 };
 
+const ensureConversationOpen = async (conversation) => {
+  const listing = await Listing.findById(conversation.listingId).select('status');
+  if (listing?.status === 'SOLD') {
+    throw new AppError('This deal has been finalized. Chat is closed.', 409, 'LISTING_SOLD');
+  }
+};
+
 export const createOrGetConversation = async (listingId, buyerId) => {
   const listing = await Listing.findById(listingId);
   if (!listing) throw new AppError('Listing not found.', 404, 'LISTING_NOT_FOUND');
+  if (listing.status === 'SOLD') {
+    throw new AppError('This deal has been finalized. Chat is closed.', 409, 'LISTING_SOLD');
+  }
   if (listing.sellerId.toString() === buyerId.toString()) {
     throw new AppError('Sellers cannot start a conversation with themselves.', 400, 'INVALID_PARTICIPANT');
   }
@@ -53,6 +63,7 @@ export const getMessages = async (conversationId, userId) => {
 
 export const sendMessage = async (conversationId, senderId, text) => {
   const conversation = await ensureParticipant(conversationId, senderId);
+  await ensureConversationOpen(conversation);
   const message = await Message.create({ conversationId, senderId, type: 'TEXT', text });
   const isBuyer = conversation.buyerId.toString() === senderId.toString();
   const recipientId = isBuyer ? conversation.sellerId : conversation.buyerId;

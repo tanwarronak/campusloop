@@ -79,6 +79,7 @@ This file is the single source of truth for the project's development status. It
 - [x] Frontend Messages and Chat interface
 - [x] Persisted unread counts and sent/delivered/read message states
 - [x] Site-wide message notifications, navbar badge, and online/offline presence
+- [x] Full-height chat view and read-only conversations after a listing is sold
 - [ ] Two-browser live messaging verification
 
 ### Phase 6 — Structured Offer & Negotiation
@@ -117,13 +118,13 @@ This file is the single source of truth for the project's development status. It
   - Root: `package.json`, `.gitignore`, `AGENTS.md`, `PROJECT_CONTEXT.md`, `PROGRESS.md`, `ARCHITECTURE.md`, `API_REFERENCE.md`, `DATABASE_SCHEMA.md`, `DEVELOPMENT_LOG.md`, `DECISIONS.md`, `TODO.md`, `README.md`
   - Backend: `backend/src/models/Listing.js`, `backend/src/validation/listing.validation.js`, `backend/src/services/listing.service.js`, `backend/src/controllers/listing.controller.js`, `backend/src/routes/listing.routes.js`, `backend/tests/listing.test.js`
   - Frontend: `frontend/src/api/listings.api.js`, `frontend/src/components/listing/ListingCard.jsx`, `frontend/src/pages/Listings.jsx`, `frontend/src/pages/ListingDetails.jsx`, `frontend/src/pages/CreateListing.jsx`
-- **Tests**: 23/23 backend tests passed. Frontend production build verified with 0 errors.
+- **Tests**: 25/25 backend tests passed. Frontend production build verified with 0 errors.
 - **Known Issues**: Real OAuth/database CRUD, Cloudinary upload, two-browser Socket.IO behavior, and buyer/seller negotiation require live service verification; production needs a persistent session store instead of Express MemoryStore.
 - **Next Recommended Task**: Replace the MongoDB placeholder with a valid URI, run the live demo flow, then add rating submission and final polish fixes found during testing.
 - **Important Notes for Next AI Agent**: Listing creation is protected by `requireAuth`; public listing discovery is available at `GET /api/listings`.
 
 ### Latest Chat Update
-- Delivery/read receipts, unread message badges, in-app notifications, and live presence are implemented; two-user live verification remains.
+- Delivery/read receipts, unread message badges, in-app notifications, live presence, full-height chat, and sold-listing chat closure are implemented; two-user live verification remains.
 
 ### Cloudinary Storage Migration
 - Replaced Azure Blob SAS URL generation with backend-generated Cloudinary upload signatures. The frontend continues to upload images directly and stores Cloudinary `secure_url` values.

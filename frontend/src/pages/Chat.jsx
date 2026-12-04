@@ -97,7 +97,7 @@ const MessageStatus = ({ status }) => {
   return <Check aria-label="Sent" className="h-3.5 w-3.5" />;
 };
 
-const OfferCard = ({ offer, isSeller, onAction }) => {
+const OfferCard = ({ offer, isSeller, isClosed, onAction }) => {
   const status = offer.status;
 
   const statusConfig = {
@@ -123,7 +123,7 @@ const OfferCard = ({ offer, isSeller, onAction }) => {
     statusConfig[status] || statusConfig.PENDING;
 
   const canAct =
-    status === 'PENDING' || status === 'COUNTERED';
+    !isClosed && (status === 'PENDING' || status === 'COUNTERED');
 
   return (
     <div className="my-4 max-w-sm overflow-hidden rounded-2xl border border-brand-200 bg-white shadow-sm">
@@ -383,6 +383,7 @@ export const Chat = () => {
   const conversationQuery = useQuery({
     queryKey: ['conversation', conversationId],
     queryFn: () => getConversation(conversationId),
+    refetchOnMount: 'always',
   });
 
   const messagesQuery = useQuery({
@@ -406,10 +407,11 @@ export const Chat = () => {
     ? conversation?.buyerId
     : conversation?.sellerId;
   const otherPersonId = otherPerson?._id;
+  const listingId = conversation?.listingId?._id;
+  const isConversationClosed = conversation?.listingId?.status === 'SOLD';
 
   const canOffer =
-    !isSeller &&
-    conversation?.listingId?.status !== 'SOLD';
+    !isSeller && !isConversationClosed;
 
   const sendMutation = useMutation({
     mutationFn: sendConversationMessage,
@@ -441,6 +443,9 @@ export const Chat = () => {
             }
           : current
       );
+      queryClient.invalidateQueries({
+        queryKey: ['conversation', conversationId],
+      });
     },
   });
 
@@ -469,6 +474,9 @@ export const Chat = () => {
     onSuccess: (offer) => {
       setLatestOffer(offer);
 
+      queryClient.invalidateQueries({
+        queryKey: ['conversation', conversationId],
+      });
       queryClient.invalidateQueries({
         queryKey: ['messages', conversationId],
       });
@@ -565,6 +573,21 @@ export const Chat = () => {
       }
     };
 
+    const onListingSold = (offer) => {
+      const soldListingId = offer?.listingId?._id || offer?.listingId;
+      if (String(soldListingId) !== String(listingId)) return;
+
+      queryClient.setQueryData(
+        ['conversation', conversationId],
+        (current) => current
+          ? { ...current, listingId: { ...current.listingId, status: 'SOLD' } }
+          : current
+      );
+      queryClient.invalidateQueries({
+        queryKey: ['conversation', conversationId],
+      });
+    };
+
     const onOffer = (offer) => {
       setLatestOffer(offer);
     };
@@ -575,6 +598,7 @@ export const Chat = () => {
     socket.on('newMessage', onMessage);
     socket.on('message:status', onMessageStatus);
     socket.on('presence:update', onPresenceUpdate);
+    socket.on('listing:sold', onListingSold);
     socket.on('offer:new', onOffer);
     socket.on('offer:updated', onOffer);
 
@@ -596,10 +620,11 @@ export const Chat = () => {
       socket.off('newMessage', onMessage);
       socket.off('message:status', onMessageStatus);
       socket.off('presence:update', onPresenceUpdate);
+      socket.off('listing:sold', onListingSold);
       socket.off('offer:new', onOffer);
       socket.off('offer:updated', onOffer);
     };
-  }, [conversationId, otherPersonId, queryClient, user?._id]);
+  }, [conversationId, listingId, otherPersonId, queryClient, user?._id]);
 
   useEffect(() => {
     if (messagesQuery.isSuccess) {
@@ -627,6 +652,7 @@ export const Chat = () => {
     event.preventDefault();
 
     if (
+      !isConversationClosed &&
       draft.trim() &&
       !sendMutation.isPending
     ) {
@@ -638,7 +664,7 @@ export const Chat = () => {
   };
 
   const retry = () => {
-    if (!optimisticMessage?.text) return;
+    if (isConversationClosed || !optimisticMessage?.text) return;
 
     sendMutation.mutate({
       id: conversationId,
@@ -706,7 +732,7 @@ export const Chat = () => {
 
   if (conversationQuery.isLoading) {
     return (
-      <div className="mx-auto max-w-4xl px-4 py-20 text-center text-sm text-slate-500">
+      <div className="flex h-full items-center justify-center text-sm text-slate-500">
         Loading conversation...
       </div>
     );
@@ -714,28 +740,28 @@ export const Chat = () => {
 
   if (conversationQuery.isError) {
     return (
-      <div className="mx-auto max-w-4xl px-4 py-20 text-center text-sm text-red-700">
+      <div className="flex h-full items-center justify-center text-sm text-red-700">
         Could not load this conversation.
       </div>
     );
   }
 
   return (
-    <section className="mx-auto flex min-h-[calc(100vh-100px)] max-w-7xl flex-col px-2 py-3 sm:px-4 sm:py-5 lg:px-6">
-      <Link
-        to="/messages"
-        className="mb-3 inline-flex w-fit items-center gap-2 rounded-lg px-2 py-1.5 text-sm font-semibold text-slate-500 transition hover:bg-slate-100 hover:text-slate-900"
-      >
-        <ArrowLeft className="h-4 w-4" />
-        Messages
-      </Link>
-
-      <div className="grid min-h-[calc(100vh-155px)] flex-1 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_8px_40px_rgba(15,23,42,0.06)] lg:grid-cols-[minmax(0,1fr)_20rem]">
+    <section className="flex h-full min-h-0 w-full flex-col">
+      <div className="grid min-h-0 flex-1 overflow-hidden bg-white lg:grid-cols-[minmax(0,1fr)_20rem]">
         {/* CHAT */}
         <div className="flex min-h-0 flex-col">
           {/* HEADER */}
           <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 px-4 py-3 backdrop-blur sm:px-6">
             <div className="flex items-center gap-3">
+              <Link
+                to="/messages"
+                aria-label="Back to messages"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-slate-500 transition hover:bg-slate-100 hover:text-slate-900"
+              >
+                <ArrowLeft className="h-5 w-5" />
+              </Link>
+
               <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-100 to-campus-100 text-sm font-extrabold text-slate-700 ring-4 ring-slate-50">
                 {initials(otherPerson?.name)}
               </div>
@@ -836,32 +862,37 @@ export const Chat = () => {
                 </div>
 
                 <p className="mt-4 font-bold text-slate-900">
-                  Start the conversation
+                  {isConversationClosed
+                    ? 'Deal finalized'
+                    : 'Start the conversation'}
                 </p>
 
                 <p className="mt-1.5 max-w-sm text-sm leading-6 text-slate-500">
-                  Ask about availability, condition,
-                  price, or pickup location.
+                  {isConversationClosed
+                    ? 'This listing has been sold. This conversation is now read-only.'
+                    : 'Ask about availability, condition, price, or pickup location.'}
                 </p>
 
-                <div className="mt-5 flex flex-wrap justify-center gap-2">
-                  {[
-                    'Is this available?',
-                    'Can you negotiate?',
-                    'Where can we meet?',
-                  ].map((suggestion) => (
-                    <button
-                      key={suggestion}
-                      type="button"
-                      onClick={() =>
-                        setDraft(suggestion)
-                      }
-                      className="rounded-full border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-600 shadow-sm transition hover:border-brand-200 hover:bg-brand-50 hover:text-brand-700"
-                    >
-                      {suggestion}
-                    </button>
-                  ))}
-                </div>
+                {!isConversationClosed && (
+                  <div className="mt-5 flex flex-wrap justify-center gap-2">
+                    {[
+                      'Is this available?',
+                      'Can you negotiate?',
+                      'Where can we meet?',
+                    ].map((suggestion) => (
+                      <button
+                        key={suggestion}
+                        type="button"
+                        onClick={() =>
+                          setDraft(suggestion)
+                        }
+                        className="rounded-full border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-600 shadow-sm transition hover:border-brand-200 hover:bg-brand-50 hover:text-brand-700"
+                      >
+                        {suggestion}
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
             ) : (
               <div className="mx-auto flex max-w-3xl flex-col gap-2">
@@ -967,6 +998,7 @@ export const Chat = () => {
                 <OfferCard
                   offer={latestOffer}
                   isSeller={isSeller}
+                  isClosed={isConversationClosed}
                   onAction={(action) =>
                     offerActionMutation.mutate({
                       action,
@@ -976,51 +1008,61 @@ export const Chat = () => {
                 />
               )}
 
-              {/* MESSAGE INPUT */}
-              <form
-                onSubmit={submit}
-                className="flex items-end gap-2 rounded-2xl border border-slate-200 bg-white p-2 shadow-sm transition focus-within:border-brand-300 focus-within:ring-4 focus-within:ring-brand-50"
-              >
-                <textarea
-                  rows="1"
-                  value={draft}
-                  onChange={(event) =>
-                    setDraft(event.target.value)
-                  }
-                  onKeyDown={(event) => {
-                    if (
-                      event.key === 'Enter' &&
-                      !event.shiftKey
-                    ) {
-                      event.preventDefault();
-                      submit(event);
-                    }
-                  }}
-                  placeholder="Write a message..."
-                  aria-label="Message"
-                  className="max-h-32 min-h-10 flex-1 resize-none bg-transparent px-2.5 py-2 text-sm leading-6 text-slate-800 outline-none placeholder:text-slate-400"
-                />
-
-                <button
-                  type="submit"
-                  disabled={
-                    !draft.trim() ||
-                    sendMutation.isPending
-                  }
-                  aria-label="Send message"
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-900 text-white transition hover:bg-brand-600 disabled:cursor-not-allowed disabled:opacity-30"
+              {isConversationClosed ? (
+                <div
+                  role="status"
+                  className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-medium text-slate-600"
                 >
-                  {sendMutation.isPending ? (
-                    <LoaderCircle className="h-4 w-4 animate-spin" />
-                  ) : (
-                    <Send className="h-4 w-4" />
-                  )}
-                </button>
-              </form>
+                  This deal has been finalized. Messaging and offers are closed.
+                </div>
+              ) : (
+                <>
+                  <form
+                    onSubmit={submit}
+                    className="flex items-end gap-2 rounded-2xl border border-slate-200 bg-white p-2 shadow-sm transition focus-within:border-brand-300 focus-within:ring-4 focus-within:ring-brand-50"
+                  >
+                    <textarea
+                      rows="1"
+                      value={draft}
+                      onChange={(event) =>
+                        setDraft(event.target.value)
+                      }
+                      onKeyDown={(event) => {
+                        if (
+                          event.key === 'Enter' &&
+                          !event.shiftKey
+                        ) {
+                          event.preventDefault();
+                          submit(event);
+                        }
+                      }}
+                      placeholder="Write a message..."
+                      aria-label="Message"
+                      className="max-h-32 min-h-10 flex-1 resize-none bg-transparent px-2.5 py-2 text-sm leading-6 text-slate-800 outline-none placeholder:text-slate-400"
+                    />
 
-              <p className="mt-2 hidden px-2 text-[10px] text-slate-400 sm:block">
-                Enter to send · Shift + Enter for a new line
-              </p>
+                    <button
+                      type="submit"
+                      disabled={
+                        !draft.trim() ||
+                        sendMutation.isPending
+                      }
+                      aria-label="Send message"
+                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-900 text-white transition hover:bg-brand-600 disabled:cursor-not-allowed disabled:opacity-30"
+                    >
+                      {sendMutation.isPending ? (
+                        <LoaderCircle className="h-4 w-4 animate-spin" />
+                      ) : (
+                        <Send className="h-4 w-4" />
+                      )}
+                    </button>
+                  </form>
+
+                  <p className="mt-2 hidden px-2 text-[10px] text-slate-400 sm:block">
+                    Enter to send · Shift + Enter for a new line
+                  </p>
+                </>
+              )}
             </div>
           </div>
         </div>

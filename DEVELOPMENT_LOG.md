@@ -267,3 +267,14 @@ All significant engineering sessions, architecture changes, and milestone accomp
 ### Verification
 - Backend tests: PASS, 23/23.
 - Frontend production build: PASS.
+
+## 2026-12-04 — Full-screen Chat and Sold Deal Closure
+
+### Implemented
+- Expanded the conversation view to fill the viewport below the site navigation and removed the footer from the active chat route.
+- Kept sold conversations readable while disabling message and offer controls.
+- Rejected new conversations and message sends for sold listings on the backend, including Socket.IO message sends.
+
+### Verification
+- Backend tests: PASS, 25/25.
+- Frontend production build: PASS.

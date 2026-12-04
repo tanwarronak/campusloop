@@ -134,6 +134,7 @@ Socket authentication uses the HTTP-only session cookie. A socket without a vali
 - Unread message counts persist per conversation and appear on the navigation message icon; incoming messages show an in-app notification.
 - Message ticks progress from sent to delivered and read. The chat header shows the other participant's online/offline status.
 - If Socket.IO is unavailable, REST history polling keeps messages visible while showing a live-update warning.
+- The chat fills the viewport below the site header. Once a listing is `SOLD`, its conversation remains readable but message and offer controls are closed; the backend rejects further messages over REST and Socket.IO.
 
 ## 4. Cloudinary Direct Signed Upload Pattern
 
