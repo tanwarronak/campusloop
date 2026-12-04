@@ -65,7 +65,7 @@ If documentation contradicts working source code, inspect the code, verify with 
   - Validation: Zod
   - Logging: Pino / `pino-http`
   - Security: Helmet, CORS, Cookie-Parser, HTTP-only secure cookies
-  - Storage: Azure Blob Storage (Direct client upload via SAS URLs)
+  - Storage: Cloudinary (Direct client upload using server-generated signatures)
 - **Frontend**:
   - Tooling: Vite + React
   - Styling: Tailwind CSS
@@ -143,9 +143,9 @@ campusloop/
 4. **Dual Communication Model**:
    - **REST API**: Single source of truth for persistent data (Listings, Messages, Offers, Users).
    - **Socket.IO**: Real-time notifications and ephemeral events (`newMessage`, `typing`, `user:online`, `offer:new`).
-5. **Azure Blob Storage Uploads**:
+5. **Cloudinary Image Uploads**:
    - Never stream large images through the Node.js server.
-   - Backend issues short-lived SAS URLs; Frontend uploads directly to Azure; Frontend sends metadata to Backend for Mongoose persistence.
+   - Backend signs Cloudinary upload parameters; Frontend uploads directly to Cloudinary and sends the resulting secure URL to Backend for Mongoose persistence.
 6. **Business Rules**:
    - Only authenticated users can interact with listings, chats, and offers.
    - Only verified campus users (`verified === true`) can transact if campus verification is enforced.

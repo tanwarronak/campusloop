@@ -104,3 +104,12 @@ This file tracks all significant architectural and technical decisions made in t
 - **Decision**: Use MongoDB transactions on replica sets/Atlas and a conditional listing state claim on standalone MongoDB. The fallback rejects concurrent sale attempts through `status: ACTIVE|NEGOTIATING` matching.
 - **Reason**: Keeps the local development flow usable without weakening the production transaction path.
 - **Consequences**: The standalone fallback is not equivalent to a multi-document transaction; production should use a replica set or MongoDB Atlas.
+
+## Decision 011: Cloudinary Direct Signed Image Uploads
+
+- **Date**: 2026-12-04
+- **Context**: CampusLoop needs listing image uploads without routing large binary files through the backend.
+- **Decision**: The backend signs Cloudinary upload parameters with its server-side API secret. The frontend uploads directly to Cloudinary and persists the returned secure URL with the listing.
+- **Reason**: Preserves direct uploads while removing Azure-specific SAS infrastructure and keeping the Cloudinary API secret out of the browser.
+- **Alternatives Considered**: Proxying image files through the Express server.
+- **Consequences**: Backend deployments must configure `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET`; live uploads require a configured Cloudinary account.

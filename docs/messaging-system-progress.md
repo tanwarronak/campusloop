@@ -81,7 +81,7 @@ Planned TanStack Query state:
 
 ## Known Issues
 
-Live MongoDB, OAuth, Azure, and multi-browser behavior depend on local service configuration and are not verified by unit tests.
+Live MongoDB, OAuth, Cloudinary uploads, and multi-browser behavior depend on local service configuration and are not verified by unit tests.
 
 ## Testing Status
 

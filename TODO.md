@@ -44,10 +44,9 @@
 
 ## Medium Priority (Phase 4 & 5 — Storage & Chat)
 
-- [x] Implement Azure Blob Storage SAS service (`storage.service.js`)
-- [x] Implement direct browser upload to Azure Blob Storage
-- [x] Make upload URL access public for the simple development flow
-- [ ] Verify Azure Blob CORS and a real authenticated upload
+- [x] Implement Cloudinary signed upload service (`storage.service.js`)
+- [x] Implement direct browser upload to Cloudinary
+- [ ] Verify Cloudinary configuration and a real image upload
 - [x] Implement Socket.IO server & chat handlers
 - [x] Implement Conversation & Message models with MongoDB persistence
 - [x] Create Frontend Chat UI with listing banner

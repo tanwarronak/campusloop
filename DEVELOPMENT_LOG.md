@@ -209,7 +209,7 @@ All significant engineering sessions, architecture changes, and milestone accomp
 - Frontend production build: PASS.
 
 ### Remaining
-- Validate the complete flow against live MongoDB, Google OAuth, Azure, and two browser sessions.
+- Validate the complete flow against live MongoDB, Google OAuth, image storage, and two browser sessions.
 - Add rating submission and polish issues discovered during the live demo.
 
 ## 2026-10-08 — Session 8: MongoDB Failure Handling
@@ -233,3 +233,16 @@ All significant engineering sessions, architecture changes, and milestone accomp
 
 ### Verification
 - Backend tests: PASS, 17/17.
+
+## 2026-12-04 — Cloudinary Image Storage Migration
+
+### Implemented
+- Replaced the Azure Blob SDK with Cloudinary's SDK and server-generated signed upload parameters.
+- Updated the browser helper to submit multipart image uploads directly to Cloudinary and persist the returned `secure_url`.
+- Replaced Azure environment variables with Cloudinary credentials and updated the storage documentation.
+
+### Verification
+- Pending backend test suite and frontend production build.
+
+### Remaining
+- Configure valid Cloudinary credentials and verify an end-to-end live upload.

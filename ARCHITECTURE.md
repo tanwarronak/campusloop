@@ -129,29 +129,28 @@ Socket authentication uses the HTTP-only session cookie. A socket without a vali
 - The chat header identifies the listing and the other participant.
 - If Socket.IO is unavailable, REST history polling keeps messages visible while showing a live-update warning.
 
-## 4. Azure Blob Direct SAS Upload Pattern
+## 4. Cloudinary Direct Signed Upload Pattern
 
-To avoid bottlenecking the Node.js server with large binary image uploads, images are uploaded directly from the browser to Azure Blob Storage:
+To avoid bottlenecking the Node.js server with large binary image uploads, images are uploaded directly from the browser to Cloudinary. The backend signs a unique public ID and timestamp using the server-only Cloudinary API secret:
 
 ```text
 ┌──────────┐            ┌─────────┐             ┌─────────────────────┐
-│ Frontend │            │ Backend │             │ Azure Blob Storage  │
+│ Frontend │            │ Backend │             │    Cloudinary      │
 └────┬─────┘            └───┬─────┘             └──────────┬──────────┘
      │                      │                              │
      │ 1. POST /storage/upload-url                         │
-     │    (filename, mimeType)                             │
+     │    (contentType, size)                              │
      │ ────────────────────>│                              │
-     │                      │ 2. Generate SAS URL          │
-     │                      │    (short-lived, write-only) │
-     │                      │    using Azure Storage SDK   │
+     │                      │ 2. Sign upload params        │
+     │                      │    with Cloudinary API secret│
      │                      │                              │
-     │ 3. { uploadUrl, blobUrl }                           │
+     │ 3. { uploadUrl, uploadParams }                      │
      │ <────────────────────│                              │
      │                                                     │
-     │ 4. PUT blob (direct binary upload via SAS URL)       │
+     │ 4. POST multipart upload with signed params + image │
      │ ───────────────────────────────────────────────────>│
      │                                                     │
-     │ 5. POST /listings (includes blobUrl in payload)     │
+     │ 5. POST /listings (includes secure_url in payload)  │
      │ ────────────────────>│                              │
      │                      │ 6. Persist URL in MongoDB    │
      │                      │                              │
@@ -191,7 +190,7 @@ Incoming HTTP Request
 2. **Email Validation**: Backend validates email address and domain syntax before setting `verified = true`; registration is open to all domains.
 3. **Helmet**: Configured with secure HTTP headers; `x-powered-by` header disabled.
 4. **CORS**: Restricted to `CLIENT_URL` (e.g. `http://localhost:5173` in development) with `credentials: true`.
-5. **No Leaked Secrets**: Azure access keys and MongoDB connection strings exist exclusively on the server side in `.env`.
+5. **No Leaked Secrets**: Cloudinary API secrets and MongoDB connection strings exist exclusively on the server side in `.env`. The upload signature is scoped to a unique image ID, folder, and timestamp.
 
 ## 7. Authentication Flow (Phase 2)
 

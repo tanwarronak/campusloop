@@ -11,7 +11,7 @@ This file is the single source of truth for the project's development status. It
 - **Status**: IN PROGRESS
 - **Last Completed Task**: Upgraded the messaging inbox and chat frontend with listing context, optimistic retry states, typing, connection recovery, and cursor-ready API helpers.
 - **Next Task**: Migrate Conversation/Message backend metadata and idempotency fields, then verify live messaging.
-- **Known Issues**: Production needs a persistent session store; public blob reads and browser uploads require Azure container access/CORS configuration; live service verification remains external; local standalone MongoDB uses a conditional fallback for offer acceptance instead of multi-document transactions; no rating submission workflow exists yet.
+- **Known Issues**: Production needs a persistent session store; Cloudinary credentials and live upload verification are pending; local standalone MongoDB uses a conditional fallback for offer acceptance instead of multi-document transactions; no rating submission workflow exists yet.
 - **Blocked By**: None
 
 ---
@@ -60,15 +60,14 @@ This file is the single source of truth for the project's development status. It
 - [x] Frontend Create Listing form
 - [ ] Authenticated MongoDB CRUD verification
 
-### Phase 4 — Azure Blob Storage (Direct SAS Uploads)
+### Phase 4 — Cloudinary Storage (Direct Signed Uploads)
 **Status: IN PROGRESS**
-- [x] Azure Blob Storage service (`storage.service.js`)
-- [x] SAS URL generator endpoint (`POST /api/storage/upload-url`)
-- [x] Direct browser-to-Azure image upload helper
+- [x] Cloudinary signed upload service (`storage.service.js`)
+- [x] Signed upload parameter endpoint (`POST /api/storage/upload-url`)
+- [x] Direct browser-to-Cloudinary image upload helper
 - [x] Image metadata persistence on Listing model
 - [x] Image gallery component on Listing Details page
-- [x] Public upload URL access for simple development setup
-- [ ] Live Azure upload verification with configured Blob CORS
+- [ ] Live Cloudinary upload verification with configured account credentials
 
 ### Phase 5 — Real-time Chat
 **Status: IN PROGRESS**
@@ -110,13 +109,18 @@ This file is the single source of truth for the project's development status. It
 - **Current Implementation**:
   - Root monorepo workspace with `backend` and `frontend`.
   - Full 9-file persistent documentation suite + root README.
-  - Express.js backend with ES Modules, Zod environment validation, Mongoose DB connection, Pino logger, Helmet, CORS, centralized error handling, sessions, Passport Google strategy, User/Listing/Conversation/Message/Offer models, validated services/routes, Azure SAS service, Socket.IO, trust profile APIs, and `GET /api/health` endpoint.
+  - Express.js backend with ES Modules, Zod environment validation, Mongoose DB connection, Pino logger, Helmet, CORS, centralized error handling, sessions, Passport Google strategy, User/Listing/Conversation/Message/Offer models, validated services/routes, Cloudinary signed upload service, Socket.IO, trust profile APIs, and `GET /api/health` endpoint.
   - Frontend Vite + React 18 + Tailwind CSS + Lucide Icons + TanStack Query + Axios instance, AuthContext, Login view, marketplace browse/detail/create pages with direct image uploads, conversation list, live chat with offer controls, trust profile view, and CampusLoop landing page.
 - **Files Changed**:
   - Root: `package.json`, `.gitignore`, `AGENTS.md`, `PROJECT_CONTEXT.md`, `PROGRESS.md`, `ARCHITECTURE.md`, `API_REFERENCE.md`, `DATABASE_SCHEMA.md`, `DEVELOPMENT_LOG.md`, `DECISIONS.md`, `TODO.md`, `README.md`
   - Backend: `backend/src/models/Listing.js`, `backend/src/validation/listing.validation.js`, `backend/src/services/listing.service.js`, `backend/src/controllers/listing.controller.js`, `backend/src/routes/listing.routes.js`, `backend/tests/listing.test.js`
   - Frontend: `frontend/src/api/listings.api.js`, `frontend/src/components/listing/ListingCard.jsx`, `frontend/src/pages/Listings.jsx`, `frontend/src/pages/ListingDetails.jsx`, `frontend/src/pages/CreateListing.jsx`
 - **Tests**: 16/16 backend tests passed. Frontend production build verified with 0 errors.
-- **Known Issues**: Real OAuth/database CRUD, Azure upload, two-browser Socket.IO behavior, and buyer/seller negotiation require live service verification; production needs a persistent session store instead of Express MemoryStore.
+- **Known Issues**: Real OAuth/database CRUD, Cloudinary upload, two-browser Socket.IO behavior, and buyer/seller negotiation require live service verification; production needs a persistent session store instead of Express MemoryStore.
 - **Next Recommended Task**: Replace the MongoDB placeholder with a valid URI, run the live demo flow, then add rating submission and final polish fixes found during testing.
 - **Important Notes for Next AI Agent**: Listing creation is protected by `requireAuth`; public listing discovery is available at `GET /api/listings`.
+
+### Cloudinary Storage Migration
+- Replaced Azure Blob SAS URL generation with backend-generated Cloudinary upload signatures. The frontend continues to upload images directly and stores Cloudinary `secure_url` values.
+- Added `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET`; credentials are not exposed to the browser.
+- Cloudinary dependency, environment examples, and storage documentation now match the implementation. A live upload still requires valid Cloudinary credentials.

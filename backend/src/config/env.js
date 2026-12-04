@@ -15,9 +15,9 @@ const envSchema = z.object({
   GOOGLE_CLIENT_SECRET: z.string().optional(),
   GOOGLE_CALLBACK_URL: z.string().default('https://api.campusloop.shop/api/auth/google/callback'),
   ALLOWED_EMAIL_DOMAINS: z.string().default('campus.edu,university.edu'),
-  AZURE_STORAGE_ACCOUNT_NAME: z.string().optional(),
-  AZURE_STORAGE_ACCOUNT_KEY: z.string().optional(),
-  AZURE_STORAGE_CONTAINER_NAME: z.string().default('campusloop-images')
+  CLOUDINARY_CLOUD_NAME: z.string().optional(),
+  CLOUDINARY_API_KEY: z.string().optional(),
+  CLOUDINARY_API_SECRET: z.string().optional()
 });
 
 const parseEnv = () => {

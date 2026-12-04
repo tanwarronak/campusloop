@@ -76,7 +76,7 @@ CampusLoop provides a structured, campus-gated marketplace while preserving the 
 ### In Scope (MVP Core):
 - Campus-gated authentication & email verification.
 - Listings CRUD (Categories: Books, Calculators, Electronics, Cycles, Hostel, Furniture, Sports, Academic, Fashion, Other).
-- Direct client image upload via Azure Blob Storage SAS URLs.
+- Direct client image upload to Cloudinary using server-generated signatures.
 - Filter, search, and pagination.
 - Listing-specific real-time chat via Socket.IO.
 - Structured offer / counter-offer negotiation system.

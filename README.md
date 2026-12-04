@@ -12,7 +12,7 @@ CampusLoop is structured as a full-stack monorepo:
 
 - **Backend**: Node.js (ES Modules), Express.js, MongoDB (Mongoose), Socket.IO, Pino Logging, Zod Validation, Helmet, CORS.
 - **Frontend**: Vite, React, Tailwind CSS, TanStack Query, React Router, Axios, Socket.IO Client.
-- **Storage**: Azure Blob Storage (Direct client upload via SAS URLs).
+- **Storage**: Cloudinary (Direct client upload using server-generated signatures).
 - **Core Loop**: `LISTING` → `DISCOVERY` → `CHAT` → `OFFER / COUNTER-OFFER` → `ACCEPT` → `SOLD`.
 
 ---
@@ -79,6 +79,8 @@ cp backend/.env.example backend/.env
 # Frontend
 cp frontend/.env.example frontend/.env
 ```
+
+Set `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET` in `backend/.env` to enable listing image uploads.
 
 ### 3. Run Development Servers
 ```bash

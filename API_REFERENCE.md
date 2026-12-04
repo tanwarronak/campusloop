@@ -108,8 +108,9 @@ Socket.IO uses the same HTTP-only session cookie and emits `newMessage` only aft
 - `PATCH /api/offers/:id/reject` (Auth: Required) — Reject offer.
 
 ### Storage (`/api/storage`)
-- `POST /api/storage/upload-url` (Auth: None) — Generate a short-lived write-only SAS URL for simple public storage access.
+- `POST /api/storage/upload-url` (Auth: None) — Generate signed Cloudinary parameters for a direct browser image upload.
   - Request: `{ "contentType": "image/png", "size": 123456 }`
   - Allowed types: JPEG, PNG, WebP; maximum size: 5 MB.
-  - Response data: `{ "uploadUrl": "...", "blobUrl": "...", "expiresAt": "..." }`.
-  - Azure setup: enable anonymous blob read access on the `campus-images` container and allow browser `PUT` CORS requests from `http://localhost:5173`.
+  - Response data: `{ "uploadUrl": ".../image/upload", "uploadParams": { "timestamp": 1730000000, "folder": "campusloop/listings", "public_id": "<unique-id>", "api_key": "...", "signature": "..." } }`.
+  - The frontend submits the image and signed parameters as multipart form data and persists Cloudinary's `secure_url` with the listing.
+  - Configure `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET` on the backend. The API secret must never be exposed to the frontend.

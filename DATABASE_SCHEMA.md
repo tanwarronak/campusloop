@@ -63,7 +63,7 @@ Represents an item posted for sale on the campus marketplace.
     required: true,
     enum: ["NEW", "LIKE_NEW", "GOOD", "FAIR"]
   },
-  images: [{ type: String }], // Array of Azure Blob storage image URLs
+  images: [{ type: String }], // Array of Cloudinary secure URLs
   location: { type: String, required: true, trim: true }, // e.g., "Hostel 4", "Main Library"
   status: {
     type: String,

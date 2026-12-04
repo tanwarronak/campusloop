@@ -20,17 +20,22 @@ export const uploadListingImage = async (file) => {
     contentType: file.type,
     size: file.size
   });
-  const uploadResponse = await fetch(response.data.uploadUrl, {
-    method: 'PUT',
-    headers: {
-      'x-ms-blob-type': 'BlockBlob',
-      'Content-Type': file.type
-    },
-    body: file
+  const formData = new FormData();
+  Object.entries(response.data.uploadParams).forEach(([key, value]) => {
+    formData.append(key, String(value));
   });
+  formData.append('file', file);
+
+  const uploadResponse = await fetch(response.data.uploadUrl, {
+    method: 'POST',
+    body: formData
+  });
+  const result = await uploadResponse.json();
   if (!uploadResponse.ok) {
-    const details = await uploadResponse.text();
-    throw new Error(`Image upload failed (${uploadResponse.status}). ${details.slice(0, 160)}`);
+    throw new Error(result.error?.message || `Image upload failed (${uploadResponse.status}).`);
   }
-  return response.data.blobUrl;
+  if (!result.secure_url) {
+    throw new Error('Image upload response did not include a secure URL.');
+  }
+  return result.secure_url;
 };
