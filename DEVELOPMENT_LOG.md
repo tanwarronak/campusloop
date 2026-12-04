@@ -255,3 +255,15 @@ All significant engineering sessions, architecture changes, and milestone accomp
 
 ### Verification
 - Backend tests: PASS, 20/20.
+
+## 2026-12-04 — Chat Notifications, Receipts, and Presence
+
+### Implemented
+- Persisted sent/delivered/read message states and per-participant unread counts.
+- Kept authenticated Socket.IO connections active site-wide, added recipient user rooms, pending message delivery, and online/offline presence.
+- Added in-app incoming-message notifications, unread badge on the navigation message icon, and distinct sent/delivered/read ticks.
+- Updated the chat header to show the other participant's actual presence.
+
+### Verification
+- Backend tests: PASS, 23/23.
+- Frontend production build: PASS.

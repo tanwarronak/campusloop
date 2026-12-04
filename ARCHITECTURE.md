@@ -61,7 +61,7 @@ CampusLoop is structured as a full-stack monorepo consisting of an Express.js ba
   - Returns canonical responses and updates MongoDB.
 - **Socket.IO**:
   - Delivers instantaneous UI updates when both parties are online.
-  - Broadcasts `newMessage`, `typing:start`, `typing:stop`, `user:online`, `offer:new`, and `listing:sold`.
+  - Broadcasts `newMessage`, message delivery/read status, `presence:update`, typing events, offer updates, and `listing:sold`.
   - When a user refreshes or re-joins, the message history is fetched from MongoDB via REST, not Socket memory.
 
 ---
@@ -105,7 +105,7 @@ Save Message in MongoDB
   ↓
 Update Conversation.lastMessage and lastMessageAt
   ↓
-Broadcast newMessage to conversation:{id}
+Broadcast newMessage to conversation:{id} and user:{recipientId}
 ```
 
 The sender receives the REST response immediately. Connected participants receive the same saved message through Socket.IO. The frontend deduplicates messages by MongoDB `_id` and refreshes history every three seconds as a fallback when real-time delivery is unavailable.
@@ -115,7 +115,11 @@ The sender receives the REST response immediately. Connected participants receiv
 - `joinConversation(conversationId)`: authenticated participant joins the listing conversation room.
 - `leaveConversation(conversationId)`: leaves the room.
 - `sendMessage({ conversationId, text })`: persists and broadcasts a message through the socket path.
-- `newMessage`: delivered after persistence.
+- `newMessage`: delivered after persistence to the conversation and recipient user rooms.
+- `message:delivered`: recipient acknowledges that a message reached an authenticated browser session.
+- `conversation:read`: marks received messages read and clears the reader's conversation badge.
+- `message:status`: updates the sender's single/double-tick state.
+- `presence:update`: broadcasts authenticated users' online/offline transitions; joining a conversation includes the other participant's current presence.
 - `typing:start` and `typing:stop`: ephemeral typing indicators for the room.
 - `offer:new` and `offer:updated`: negotiation events for the same conversation room.
 - `listing:sold`: emitted after an offer is accepted.
@@ -127,6 +131,8 @@ Socket authentication uses the HTTP-only session cookie. A socket without a vali
 - The user enters chat from a specific listing, so the item and seller are always known.
 - The Messages page lists existing listing conversations only; it cannot create an arbitrary chat.
 - The chat header identifies the listing and the other participant.
+- Unread message counts persist per conversation and appear on the navigation message icon; incoming messages show an in-app notification.
+- Message ticks progress from sent to delivered and read. The chat header shows the other participant's online/offline status.
 - If Socket.IO is unavailable, REST history polling keeps messages visible while showing a live-update warning.
 
 ## 4. Cloudinary Direct Signed Upload Pattern

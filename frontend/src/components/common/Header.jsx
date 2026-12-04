@@ -4,7 +4,15 @@ import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 
 export const Header = () => {
-  const { user, loading, isAuthenticated, logout } = useAuth();
+  const {
+    user,
+    loading,
+    isAuthenticated,
+    logout,
+    unreadCount,
+    notification,
+    dismissNotification
+  } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const location = useLocation();
 
@@ -17,6 +25,7 @@ export const Header = () => {
   const closeMobileMenu = () => setMobileMenuOpen(false);
 
   return (
+    <>
     <header className="sticky top-0 z-50 bg-white/85 backdrop-blur-md border-b border-slate-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
@@ -53,7 +62,17 @@ export const Header = () => {
               title="Messages"
               onClick={closeMobileMenu}
             >
-              <MessageSquare className="w-5 h-5" />
+              <span className="relative">
+                <MessageSquare className="w-5 h-5" />
+                {unreadCount > 0 && (
+                  <span
+                    aria-label={`${unreadCount} unread messages`}
+                    className="absolute -right-2.5 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-[9px] font-bold leading-none text-white ring-2 ring-white"
+                  >
+                    {unreadCount > 99 ? '99+' : unreadCount}
+                  </span>
+                )}
+              </span>
             </Link>
             <Link
               to="/create-listing"
@@ -116,7 +135,16 @@ export const Header = () => {
                       : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900'
                   }`}
                 >
-                  {link.icon && <link.icon className="w-5 h-5" />}
+                  {link.icon && (
+                    <span className="relative">
+                      <link.icon className="w-5 h-5" />
+                      {link.to === '/messages' && unreadCount > 0 && (
+                        <span className="absolute -right-2 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-[9px] font-bold leading-none text-white ring-2 ring-white">
+                          {unreadCount > 99 ? '99+' : unreadCount}
+                        </span>
+                      )}
+                    </span>
+                  )}
                   <span>{link.label}</span>
                 </Link>
               ))}
@@ -158,5 +186,41 @@ export const Header = () => {
         )}
       </div>
     </header>
+    {notification && (
+      <aside
+        aria-live="polite"
+        className="fixed right-4 top-20 z-[60] w-[min(24rem,calc(100vw-2rem))] animate-slide-down"
+      >
+        <div className="flex items-start gap-3 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-xl shadow-slate-900/10">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-700">
+            <MessageSquare className="h-5 w-5" />
+          </span>
+          <Link
+            to={`/messages/${notification.conversationId}`}
+            onClick={dismissNotification}
+            className="min-w-0 flex-1"
+          >
+            <span className="block text-xs font-bold uppercase tracking-wide text-brand-700">
+              New message · {notification.senderName}
+            </span>
+            <span className="mt-1 block truncate text-sm text-slate-600">
+              {notification.text}
+            </span>
+            <span className="mt-2 inline-flex text-xs font-bold text-slate-900">
+              Open conversation
+            </span>
+          </Link>
+          <button
+            type="button"
+            onClick={dismissNotification}
+            aria-label="Dismiss message notification"
+            className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+      </aside>
+    )}
+    </>
   );
 };

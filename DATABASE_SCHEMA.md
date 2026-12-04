@@ -100,6 +100,8 @@ Represents a chat thread between a buyer and a seller strictly bound to a specif
   sellerId: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
   lastMessage: { type: String, default: "" },
   lastMessageAt: { type: Date, default: Date.now },
+  buyerUnreadCount: { type: Number, default: 0, min: 0 },
+  sellerUnreadCount: { type: Number, default: 0, min: 0 },
   createdAt: { type: Date, default: Date.now },
   updatedAt: { type: Date, default: Date.now }
 }
@@ -137,6 +139,9 @@ Represents an individual message or structured offer event in a conversation.
     default: "TEXT"
   },
   text: { type: String, required: true, trim: true },
+  status: { type: String, enum: ["sent", "delivered", "read"], default: "sent" },
+  deliveredAt: { type: Date, default: null },
+  readAt: { type: Date, default: null },
   createdAt: { type: Date, default: Date.now }
 }
 ```

@@ -54,8 +54,80 @@ export const getMessages = async (conversationId, userId) => {
 export const sendMessage = async (conversationId, senderId, text) => {
   const conversation = await ensureParticipant(conversationId, senderId);
   const message = await Message.create({ conversationId, senderId, type: 'TEXT', text });
-  conversation.lastMessage = text;
-  conversation.lastMessageAt = message.createdAt;
-  await conversation.save();
-  return message.populate('senderId', 'name avatar');
+  const isBuyer = conversation.buyerId.toString() === senderId.toString();
+  const recipientId = isBuyer ? conversation.sellerId : conversation.buyerId;
+  const unreadField = isBuyer ? 'sellerUnreadCount' : 'buyerUnreadCount';
+  await Conversation.updateOne(
+    { _id: conversation._id },
+    {
+      $set: { lastMessage: text, lastMessageAt: message.createdAt },
+      $inc: { [unreadField]: 1 }
+    }
+  );
+  return {
+    message: await message.populate('senderId', 'name avatar'),
+    recipientId: recipientId.toString()
+  };
+};
+
+export const markConversationRead = async (conversationId, userId) => {
+  const conversation = await ensureParticipant(conversationId, userId);
+  const readMessages = await Message.find({
+    conversationId,
+    senderId: { $ne: userId },
+    status: { $ne: 'read' }
+  }).select('_id senderId').lean();
+  const unreadField = conversation.buyerId.toString() === userId.toString()
+    ? 'buyerUnreadCount'
+    : 'sellerUnreadCount';
+
+  if (readMessages.length) {
+    const readAt = new Date();
+    await Message.updateMany(
+      { _id: { $in: readMessages.map((message) => message._id) } },
+      { $set: { status: 'read', deliveredAt: readAt, readAt } }
+    );
+  }
+
+  await Conversation.updateOne(
+    { _id: conversation._id },
+    { $set: { [unreadField]: 0 } }
+  );
+  return readMessages;
+};
+
+export const markMessageDelivered = async (messageId, userId) => {
+  const message = await Message.findById(messageId);
+  if (!message) throw new AppError('Message not found.', 404, 'MESSAGE_NOT_FOUND');
+
+  await ensureParticipant(message.conversationId, userId);
+  if (message.senderId.toString() === userId.toString()) {
+    throw new AppError('Only the recipient can acknowledge delivery.', 403, 'FORBIDDEN');
+  }
+
+  return Message.findOneAndUpdate(
+    {
+      _id: messageId,
+      senderId: { $ne: userId },
+      status: { $in: ['sent', null] }
+    },
+    { $set: { status: 'delivered', deliveredAt: new Date() } },
+    { new: true }
+  );
+};
+
+export const getConversationIdsForUser = (userId) =>
+  Conversation.distinct('_id', participantQuery(userId));
+
+export const getUndeliveredMessagesForUser = async (userId) => {
+  const conversationIds = await getConversationIdsForUser(userId);
+  return Message.find({
+    conversationId: { $in: conversationIds },
+    senderId: { $ne: userId },
+    type: 'TEXT',
+    status: { $in: ['sent', null] }
+  })
+    .sort({ createdAt: 1 })
+    .limit(100)
+    .populate('senderId', 'name avatar');
 };

@@ -6,7 +6,9 @@ const conversationSchema = new mongoose.Schema(
     buyerId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
     sellerId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
     lastMessage: { type: String, default: '' },
-    lastMessageAt: { type: Date, default: Date.now }
+    lastMessageAt: { type: Date, default: Date.now },
+    buyerUnreadCount: { type: Number, default: 0, min: 0 },
+    sellerUnreadCount: { type: Number, default: 0, min: 0 }
   },
   { timestamps: true }
 );

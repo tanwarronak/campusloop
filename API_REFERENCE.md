@@ -95,10 +95,10 @@ http://localhost:5000/api
 - `POST /api/conversations` (Auth: Required) — Find or create a conversation for a `listingId`.
 - `GET /api/conversations` (Auth: Required) — List current user's conversations.
 - `GET /api/conversations/:id` (Auth: Required) — Get single conversation details.
-- `GET /api/conversations/:id/messages` (Auth: Required) — Fetch message history.
+- `GET /api/conversations/:id/messages` (Auth: Required) — Fetch message history, mark incoming messages read, and clear the current user's unread count.
 - `POST /api/conversations/:id/messages` (Auth: Required) — Send persistent message.
 
-Socket.IO uses the same HTTP-only session cookie and emits `newMessage` only after the message is saved. Rooms are named `conversation:{id}`. The frontend also refreshes message history periodically if real-time delivery is unavailable.
+Messages persist `status` (`sent`, `delivered`, or `read`) and delivery/read timestamps. Conversations persist separate buyer and seller unread counts. Socket.IO uses the same HTTP-only session cookie; `newMessage` is emitted only after persistence, including to the recipient's user room so they can be notified outside the open conversation. `message:delivered`, `conversation:read`, `message:status`, and `presence:update` drive delivery ticks, unread badges, and online/offline labels. The frontend also refreshes message history periodically if real-time delivery is unavailable.
 
 ### Offers (`/api/offers`)
 - Implemented in Phase 6; offer acceptance marks the listing sold and updates transaction counters server-side.

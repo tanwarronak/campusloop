@@ -142,7 +142,7 @@ campusloop/
    - Failure: `{ "success": false, "message": "...", "errors": [...] }`
 4. **Dual Communication Model**:
    - **REST API**: Single source of truth for persistent data (Listings, Messages, Offers, Users).
-   - **Socket.IO**: Real-time notifications and ephemeral events (`newMessage`, `typing`, `user:online`, `offer:new`).
+   - **Socket.IO**: Real-time notifications and ephemeral events (`newMessage`, delivery/read receipts, presence, typing, and offer updates).
 5. **Cloudinary Image Uploads**:
    - Never stream large images through the Node.js server.
    - Backend signs Cloudinary upload parameters; Frontend uploads directly to Cloudinary and sends the resulting secure URL to Backend for Mongoose persistence.

@@ -86,13 +86,15 @@ const MessageStatus = ({ status }) => {
     return <span className="font-semibold text-red-500">Failed</span>;
   }
 
-  if (status === 'read' || status === 'delivered') {
-    return (
-      <CheckCheck className="h-3.5 w-3.5 text-brand-500" />
-    );
+  if (status === 'read') {
+    return <CheckCheck aria-label="Read" className="h-3.5 w-3.5 text-brand-500" />;
   }
 
-  return <Check className="h-3.5 w-3.5" />;
+  if (status === 'delivered') {
+    return <CheckCheck aria-label="Delivered" className="h-3.5 w-3.5 text-slate-400" />;
+  }
+
+  return <Check aria-label="Sent" className="h-3.5 w-3.5" />;
 };
 
 const OfferCard = ({ offer, isSeller, onAction }) => {
@@ -369,6 +371,7 @@ export const Chat = () => {
   const [draft, setDraft] = useState('');
   const [offerAmount, setOfferAmount] = useState('');
   const [connection, setConnection] = useState('connecting');
+  const [otherPersonOnline, setOtherPersonOnline] = useState(false);
   const [roomError, setRoomError] = useState('');
   const [showNewMessages, setShowNewMessages] = useState(false);
   const [optimisticMessage, setOptimisticMessage] =
@@ -402,6 +405,7 @@ export const Chat = () => {
   const otherPerson = isSeller
     ? conversation?.buyerId
     : conversation?.sellerId;
+  const otherPersonId = otherPerson?._id;
 
   const canOffer =
     !isSeller &&
@@ -485,6 +489,7 @@ export const Chat = () => {
             );
           } else {
             setRoomError('');
+            setOtherPersonOnline(Boolean(result.otherUserOnline));
           }
         }
       );
@@ -534,6 +539,30 @@ export const Chat = () => {
           return [...existing, message];
         }
       );
+
+      const senderId = message.senderId?._id || message.senderId;
+      if (String(senderId) !== String(user?._id)) {
+        socket.emit('conversation:read', conversationId, (result) => {
+          if (result?.success) {
+            queryClient.invalidateQueries({ queryKey: ['conversations'] });
+          }
+        });
+      }
+    };
+
+    const onMessageStatus = ({ conversationId: statusConversationId, messageId, status }) => {
+      if (statusConversationId !== conversationId) return;
+      queryClient.setQueryData(['messages', conversationId], (current = []) =>
+        toMessages(current).map((message) =>
+          message._id === messageId ? { ...message, status } : message
+        )
+      );
+    };
+
+    const onPresenceUpdate = ({ userId: presenceUserId, online }) => {
+      if (String(presenceUserId) === String(otherPersonId)) {
+        setOtherPersonOnline(Boolean(online));
+      }
     };
 
     const onOffer = (offer) => {
@@ -544,20 +573,19 @@ export const Chat = () => {
     socket.on('disconnect', onDisconnect);
     socket.on('connect_error', onConnectError);
     socket.on('newMessage', onMessage);
+    socket.on('message:status', onMessageStatus);
+    socket.on('presence:update', onPresenceUpdate);
     socket.on('offer:new', onOffer);
     socket.on('offer:updated', onOffer);
 
     if (socket.connected) {
       onConnect();
-    } else {
-      socket.connect();
     }
 
     return () => {
-      socket.emit(
-        'leaveConversation',
-        conversationId
-      );
+      if (socket.connected) {
+        socket.emit('leaveConversation', conversationId);
+      }
 
       socket.off('connect', onConnect);
       socket.off('disconnect', onDisconnect);
@@ -566,10 +594,18 @@ export const Chat = () => {
         onConnectError
       );
       socket.off('newMessage', onMessage);
+      socket.off('message:status', onMessageStatus);
+      socket.off('presence:update', onPresenceUpdate);
       socket.off('offer:new', onOffer);
       socket.off('offer:updated', onOffer);
     };
-  }, [conversationId, queryClient]);
+  }, [conversationId, otherPersonId, queryClient, user?._id]);
+
+  useEffect(() => {
+    if (messagesQuery.isSuccess) {
+      queryClient.invalidateQueries({ queryKey: ['conversations'] });
+    }
+  }, [messagesQuery.dataUpdatedAt, messagesQuery.isSuccess, queryClient]);
 
   useEffect(() => {
     if (!messagesRef.current) return;
@@ -717,13 +753,15 @@ export const Chat = () => {
                 <div className="mt-0.5 flex items-center gap-1.5 text-xs text-slate-500">
                   {connection === 'online' ? (
                     <>
-                      <span className="h-1.5 w-1.5 rounded-full bg-campus-500 shadow-[0_0_0_3px_rgba(34,197,94,0.12)]" />
-                      <span>Online</span>
+                      <span className={`h-2 w-2 rounded-full ${otherPersonOnline ? 'bg-campus-500 shadow-[0_0_0_3px_rgba(34,197,94,0.12)]' : 'bg-slate-300'}`} />
+                      <span className={otherPersonOnline ? 'font-semibold text-campus-700' : 'text-slate-500'}>
+                        {otherPersonOnline ? 'Online' : 'Offline'}
+                      </span>
                     </>
                   ) : (
                     <>
                       <WifiOff className="h-3 w-3" />
-                      <span>Reconnecting...</span>
+                      <span>Live status unavailable</span>
                     </>
                   )}
                 </div>

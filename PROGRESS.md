@@ -7,10 +7,10 @@ This file is the single source of truth for the project's development status. It
 ## Current State
 
 - **Current Phase**: Phase 8 (Polish & Hardening) — **IN PROGRESS**
-- **Current Task**: Complete live integration verification and final UX hardening
+- **Current Task**: Verify the chat notification, delivery receipt, and presence flow with two authenticated users
 - **Status**: IN PROGRESS
-- **Last Completed Task**: Upgraded the messaging inbox and chat frontend with listing context, optimistic retry states, typing, connection recovery, and cursor-ready API helpers.
-- **Next Task**: Migrate Conversation/Message backend metadata and idempotency fields, then verify live messaging.
+- **Last Completed Task**: Added persisted message delivery/read states, unread counters, site-wide in-app notifications, and online/offline presence.
+- **Next Task**: Run the real-time flow with two authenticated browser sessions.
 - **Known Issues**: Production needs a persistent session store; Cloudinary credentials and live upload verification are pending; local standalone MongoDB uses a conditional fallback for offer acceptance instead of multi-document transactions; no rating submission workflow exists yet.
 - **Blocked By**: None
 
@@ -77,6 +77,8 @@ This file is the single source of truth for the project's development status. It
 - [x] REST endpoints for conversation list and message history
 - [x] Socket events (`joinConversation`, `sendMessage`, `newMessage`, `typing:start`, `typing:stop`)
 - [x] Frontend Messages and Chat interface
+- [x] Persisted unread counts and sent/delivered/read message states
+- [x] Site-wide message notifications, navbar badge, and online/offline presence
 - [ ] Two-browser live messaging verification
 
 ### Phase 6 — Structured Offer & Negotiation
@@ -115,10 +117,13 @@ This file is the single source of truth for the project's development status. It
   - Root: `package.json`, `.gitignore`, `AGENTS.md`, `PROJECT_CONTEXT.md`, `PROGRESS.md`, `ARCHITECTURE.md`, `API_REFERENCE.md`, `DATABASE_SCHEMA.md`, `DEVELOPMENT_LOG.md`, `DECISIONS.md`, `TODO.md`, `README.md`
   - Backend: `backend/src/models/Listing.js`, `backend/src/validation/listing.validation.js`, `backend/src/services/listing.service.js`, `backend/src/controllers/listing.controller.js`, `backend/src/routes/listing.routes.js`, `backend/tests/listing.test.js`
   - Frontend: `frontend/src/api/listings.api.js`, `frontend/src/components/listing/ListingCard.jsx`, `frontend/src/pages/Listings.jsx`, `frontend/src/pages/ListingDetails.jsx`, `frontend/src/pages/CreateListing.jsx`
-- **Tests**: 16/16 backend tests passed. Frontend production build verified with 0 errors.
+- **Tests**: 23/23 backend tests passed. Frontend production build verified with 0 errors.
 - **Known Issues**: Real OAuth/database CRUD, Cloudinary upload, two-browser Socket.IO behavior, and buyer/seller negotiation require live service verification; production needs a persistent session store instead of Express MemoryStore.
 - **Next Recommended Task**: Replace the MongoDB placeholder with a valid URI, run the live demo flow, then add rating submission and final polish fixes found during testing.
 - **Important Notes for Next AI Agent**: Listing creation is protected by `requireAuth`; public listing discovery is available at `GET /api/listings`.
+
+### Latest Chat Update
+- Delivery/read receipts, unread message badges, in-app notifications, and live presence are implemented; two-user live verification remains.
 
 ### Cloudinary Storage Migration
 - Replaced Azure Blob SAS URL generation with backend-generated Cloudinary upload signatures. The frontend continues to upload images directly and stores Cloudinary `secure_url` values.
